@@ -1,0 +1,55 @@
+﻿@model IEnumerable<SpamDetectorS.Models.EmailCheckRecord>
+
+@{
+    ViewData["Title"] = "Check History";
+}
+
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4">Check History</h2>
+
+    <div class="table-responsive shadow-sm">
+        <table class="table table-hover table-bordered bg-white mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Date</th>
+                    <th>Text Snippet</th>
+                    <th>Verdict</th>
+                    <th>Category (DB)</th>
+                    <th>Confidence</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">No records found.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model)
+                    {
+                        var badgeClass = item.IsSpam ? "bg-danger" : "bg-success";
+                        <tr>
+                            <td class="text-nowrap">@item.CheckDate.ToString("g")</td>
+                            <td><small>@item.RawTextSnippet</small></td>
+                            <td>
+                                <span class="badge @badgeClass">
+                                    @(item.IsSpam ? "SPAM" : "SAFE")
+                                </span>
+                            </td>
+                            <td>
+                                @item.RiskCategory?.Name
+                            </td>
+                            <td>@item.ConfidenceScore.ToString("P1")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-4">
+        <a href="/" class="btn btn-secondary">&larr; Back to Checker</a>
+    </div>
+</div>

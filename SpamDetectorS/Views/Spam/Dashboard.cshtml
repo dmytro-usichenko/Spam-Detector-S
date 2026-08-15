@@ -1,0 +1,114 @@
+﻿@model IEnumerable<SpamDetectorS.Models.EmailCheckRecord>
+
+@{
+    ViewData["Title"] = "Statistics Dashboard";
+    var total = Model.Count();
+
+    // Count by category from the database (RiskCategoryId)
+    var definiteSpam = Model.Count(x => x.RiskCategoryId == 3);
+    var probableSpam = Model.Count(x => x.RiskCategoryId == 2);
+    var safeEmails = Model.Count(x => x.RiskCategoryId == 1);
+}
+
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold display-6">Statistics Dashboard</h2>
+        <p class="text-muted">Real-time analysis of all processed emails.</p>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white shadow border-0 rounded-4 h-100">
+                <div class="card-body text-center p-4">
+                    <h6 class="text-uppercase fw-bold opacity-75">Total Checks</h6>
+                    <h1 class="display-5 fw-bold mb-0">@total</h1>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-danger text-white shadow border-0 rounded-4 h-100">
+                <div class="card-body text-center p-4">
+                    <h6 class="text-uppercase fw-bold opacity-75">Definite Spam</h6>
+                    <h1 class="display-5 fw-bold mb-0">@definiteSpam</h1>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-dark shadow border-0 rounded-4 h-100">
+                <div class="card-body text-center p-4">
+                    <h6 class="text-uppercase fw-bold opacity-75">Probable Spam</h6>
+                    <h1 class="display-5 fw-bold mb-0">@probableSpam</h1>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white shadow border-0 rounded-4 h-100">
+                <div class="card-body text-center p-4">
+                    <h6 class="text-uppercase fw-bold opacity-75">Safe Emails</h6>
+                    <h1 class="display-5 fw-bold mb-0">@safeEmails</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title text-center fw-bold mb-4">Email Distribution</h5>
+                    @if (total > 0)
+                    {
+                        <div style="position: relative; height:40vh; width:100%">
+                            <canvas id="spamChart"></canvas>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-center text-muted my-5">No data available to display the chart.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const ctx = document.getElementById('spamChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Definite Spam', 'Probable Spam', 'Safe Emails'],
+                        datasets: [{
+                            data: [@definiteSpam, @probableSpam, @safeEmails],
+                            backgroundColor: [
+                                'rgba(220, 53, 69, 0.85)',   // Danger red
+                                'rgba(255, 193, 7, 0.85)',   // Warning yellow
+                                'rgba(25, 135, 84, 0.85)'    // Success green
+                            ],
+                            borderColor: ['#ffffff', '#ffffff', '#ffffff'],
+                            borderWidth: 3,
+                            hoverOffset: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: { size: 14, family: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" }
+                                }
+                            }
+                        },
+                        cutout: '65%'
+                    }
+                });
+            }
+        });
+    </script>
+}
